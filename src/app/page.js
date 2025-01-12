@@ -1,101 +1,142 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const router = useRouter();
+  const [inputs, setInputs] = useState({ username: "", email: "", phone: "" });
+  const [isError, setIsError] = useState({
+    username: false,
+    email: false,
+    phone: false,
+  });
+  const [isFocused, setIsFocused] = useState({
+    username: false,
+    email: false,
+    phone: false,
+  });
+  function handleChange(event) {
+    setInputs({ ...inputs, [event.target.name]: event.target.value });
+  }
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+  function handleSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    const username = formData.get("username").trim();
+    const email = formData.get("email").trim();
+    const phone = formData.get("phone").trim();
+    //const { username, email, phone } = inputs;
+    const re = /\S+@\S+\.\S+/;
+    const phoneRe =
+      /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
+    !username ? handleError("username") : handleNoError("username");
+    !email || !re.test(email) ? handleError("email") : handleNoError("email");
+    !phone || !phoneRe.test(phone)
+      ? handleError("phone")
+      : handleNoError("phone");
+
+    setInputs({ username, email, phone });
+    if (!isError.username && !isError.email && !isError.phone) {
+      return router.push("/selectPlan");
+    }
+  }
+  function handleError(input) {
+    let newList = isError;
+    newList[input] = true;
+    setIsError(newList);
+  }
+  function handleNoError(input) {
+    let newList = isError;
+    newList[input] = false;
+    setIsError(newList);
+  }
+  const handleInputFocus = (input) => {
+    setIsFocused({ ...isFocused, [input]: true });
+  };
+  const handleInputBlur = (input) => {
+    setIsFocused({ ...isFocused, [input]: false });
+  };
+  const errorMsg = (
+    <p className="text-Strawberry-red font-medium">This field is required</p>
+  );
+  return (
+    <main className="relative lg:min-w-[33.5rem]">
+      <div className="flex flex-col md:justify-center bg-White rounded-2xl w-11/12 mx-auto lg:w-[450px] md:p-0 -translate-y-16 md:translate-y-0">
+        <h1 className="text-Marine-blue text-3xl my-3 px-6 pt-2 font-bold md:text-[2rem] md:px-0 md:mt-8">
+          Personal info
+        </h1>
+        <p className="text-Cool-gray px-6 text-base md:px-0">
+          Please provide your name, email address, and phone number.
+        </p>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3 my-2 p-6 text-Marine-blue  md:px-0"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+          <span className="font-medium flex justify-between">
+            <label>Name</label> {isError.username && errorMsg}
+          </span>
+          <input
+            type="text"
+            name="username"
+            value={inputs.username || ""}
+            onChange={handleChange}
+            onFocus={() => handleInputFocus("username")}
+            onBlur={() => handleInputBlur("username")}
+            className={`${
+              isFocused.username && "border-Marine-blue outline-Marine-blue"
+            } ${
+              isError.username && "border-Strawberry-red"
+            } border font-medium p-2 rounded-md border-Light-gray`}
+            placeholder="e.g. Stephen King"
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
+          <span className="font-medium flex justify-between">
+            <label>Email Address </label>
+            {isError.email && errorMsg}
+          </span>
+          <input
+            type="text"
+            name="email"
+            value={inputs.email || ""}
+            onChange={handleChange}
+            onFocus={() => handleInputFocus("email")}
+            onBlur={() => handleInputBlur("email")}
+            className={`${
+              isFocused.email && "border-Marine-blue outline-Marine-blue"
+            } ${
+              isError.email && "border-Strawberry-red"
+            } border font-medium p-2 rounded-md border-Light-gray`}
+            placeholder="e.g. stephenking@lorem.com"
           />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
+          <span className="font-medium flex justify-between">
+            <label>Phone Number </label>
+            {isError.phone && errorMsg}
+          </span>
+          <input
+            type="text"
+            name="phone"
+            value={inputs.phone || ""}
+            onChange={handleChange}
+            onFocus={() => handleInputFocus("phone")}
+            onBlur={() => handleInputBlur("phone")}
+            className={`${
+              isFocused.phone && "border-Marine-blue outline-Marine-blue"
+            } ${
+              isError.phone && "border-Strawberry-red"
+            } border font-medium p-2 rounded-md border-Light-gray`}
+            placeholder="e.g. +1 234 567 890"
           />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+          <div className="absolute -bottom-[27%] -left-4 flex justify-end bg-Alabaster w-screen md:relative md:w-auto md:left-0 md:bg-White">
+            <button
+              type="submit"
+              className="bg-Marine-blue text-White rounded-md w-[125px] mr-[4%] px-6 py-3 my-3 md:mt-10 hover:opacity-75 md:mr-0"
+            >
+              Next Step
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
   );
 }
